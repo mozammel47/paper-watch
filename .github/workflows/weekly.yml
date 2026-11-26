@@ -1,0 +1,84 @@
+name: weekly paper watch
+
+on:
+  schedule:
+    # 20:53 UTC Sunday = Monday morning in Sydney, after grants and jobs.
+    - cron: "53 20 * * 0"
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "Build the digest but do not deliver it"
+        type: boolean
+        default: false
+      all_new:
+        description: "Treat every paper as new (use on the first run)"
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+  issues: write
+
+concurrency:
+  group: paper-watch
+  cancel-in-progress: false
+
+jobs:
+  watch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Run tests
+        run: python -m pytest tests -q
+
+      - name: Build and deliver digest
+        env:
+          SMTP_HOST: ${{ secrets.SMTP_HOST }}
+          SMTP_PORT: ${{ secrets.SMTP_PORT }}
+          SMTP_USER: ${{ secrets.SMTP_USER }}
+          SMTP_PASS: ${{ secrets.SMTP_PASS }}
+          MAIL_TO:   ${{ secrets.MAIL_TO }}
+          MAIL_FROM: ${{ secrets.MAIL_FROM }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+          DIGEST_ASSIGNEE: ${{ github.repository_owner }}
+        run: |
+          python src/watch.py \
+            ${{ inputs.dry_run && '--dry-run' || '' }} \
+            ${{ inputs.all_new && '--all-new' || '' }}
+
+      - name: Upload digest as an artifact
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: digest-${{ github.run_number }}
+          path: docs/index.html
+          if-no-files-found: warn
+          retention-days: 90
+
+      - name: Commit state and reading list
+        continue-on-error: true
+        run: |
+          git config user.name  "paper-watch bot"
+          git config user.email "noreply@github.com"
+          git add state/seen.json docs/index.html README.md
+          if git diff --staged --quiet; then
+            echo "nothing changed"
+            exit 0
+          fi
+          git commit -m "weekly run $(date -u +%Y-%m-%d)"
+          if ! git push; then
+            echo "::warning title=Could not save state::Push was rejected. \
+            Set Settings > Actions > General > Workflow permissions to \
+            'Read and write permissions'."
+            exit 1
+          fi

@@ -1,0 +1,3 @@
+README.md        -merge -diff linguist-generated=true
+docs/index.html  -merge -diff linguist-generated=true
+state/seen.json  -merge -diff linguist-generated=true

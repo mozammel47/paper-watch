@@ -1,0 +1,150 @@
+# paper-watch — what to look for
+#
+# Each topic becomes one Europe PMC query. Terms are matched in the TITLE or
+# the ABSTRACT only, never full text, because a full-text match on a common
+# phrase buries you in papers that merely cite the idea in passing.
+#
+# Quote any term containing a space. Terms within a topic are OR'd together.
+# A topic may also carry "pairs", where both members must appear, for terms
+# that are useless alone.
+
+person:
+  name: Md Mozammel Hoque
+  email: mhoque@uow.edu.au          # sent to APIs as a polite contact, nothing else
+  orcid: 0000-0002-6014-6955
+
+settings:
+  lookback_days: 14        # how far back to consider a paper "new"
+  per_topic: 60            # results requested per topic per source
+  include_preprints: true  # bioRxiv and medRxiv via Europe PMC and the bioRxiv API
+
+topics:
+  - id: vibrio
+    label: Vibrio cholerae
+    priority: 1
+    terms:
+      - "Vibrio cholerae"
+      - "cholera toxin"
+      - "toxigenic Vibrio"
+
+  - id: wbe
+    label: Wastewater-based epidemiology
+    priority: 1
+    terms:
+      - "wastewater-based epidemiology"
+      - "wastewater based epidemiology"
+      - "wastewater surveillance"
+      - "sewage surveillance"
+      - "wastewater-based surveillance"
+
+  - id: experimental-evolution
+    label: Experimental evolution
+    priority: 1
+    terms:
+      - "experimental evolution"
+      - "adaptive laboratory evolution"
+      - "evolution experiment"
+
+  - id: predation
+    label: Protozoan predation and amoeba interactions
+    priority: 2
+    terms:
+      - "protozoan predation"
+      - "Acanthamoeba"
+      - "Tetrahymena"
+      - "bacterivory"
+      - "amoeba grazing"
+      - "predation resistance"
+
+  - id: phage
+    label: Bacteriophages and anti-phage defence
+    priority: 2
+    terms:
+      - "bacteriophage resistance"
+      - "anti-phage defence"
+      - "anti-phage defense"
+      - "phage defence system"
+      - "defence island"
+      - "phage therapy"
+      - "defensome"
+
+  - id: biofilm
+    label: Biofilms and mixed-species interactions
+    priority: 2
+    terms:
+      - "mixed-species biofilm"
+      - "multispecies biofilm"
+      - "biofilm evolution"
+      - "biofilm diversification"
+
+  - id: amr
+    label: Antimicrobial resistance and resistome
+    priority: 2
+    terms:
+      - "antimicrobial resistance gene"
+      - "resistome"
+      - "AMR surveillance"
+      - "mobile genetic element"
+      - "horizontal gene transfer"
+
+  - id: uti
+    label: Urinary tract infection and catheter biofilms
+    priority: 3
+    terms:
+      - "urinary tract infection"
+      - "catheter-associated"
+      - "catheter associated urinary"
+      - "bacteriuria"
+
+  - id: wbe-cancer
+    label: Wastewater and population health biomarkers
+    priority: 2
+    terms:
+      - "wastewater biomarker"
+      - "sewage biomarker"
+      - "population health biomarker"
+      - "wastewater cancer"
+
+  - id: ml-surveillance
+    label: Machine learning for infectious disease surveillance
+    priority: 3
+    terms:
+      - "physics-informed neural network"
+    # Pairs where BOTH terms must appear. "machine learning" on its own would
+    # return several hundred irrelevant papers a week.
+    pairs:
+      - ["machine learning", "surveillance"]
+      - ["machine learning", "outbreak"]
+      - ["deep learning", "epidemiology"]
+      - ["machine learning", "wastewater"]
+
+  - id: plastisphere
+    label: Plastisphere and microplastic microbial communities
+    priority: 3
+    terms:
+      - "plastisphere"
+      - "microplastic biofilm"
+      - "plastic-associated microbial"
+
+# Authors whose new work you want to see regardless of topic.
+# Matched on the author field, not title or abstract.
+watch_authors:
+  - "McDougald D"
+  - "Rice SA"
+  - "Cooper VS"
+  - "Jiang G"
+  - "Faruque SM"
+  - "Espinoza-Vergara G"
+
+# Journals to flag as high priority when a paper lands in one.
+priority_journals:
+  - ISME J
+  - Nature Microbiology
+  - Microbiome
+  - Water Research
+  - Nature Communications
+  - mBio
+  - Microbial Genomics
+  - FEMS Microbiology Reviews
+  - npj Biofilms and Microbiomes
+  - Environment International
