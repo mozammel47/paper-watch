@@ -85,12 +85,9 @@ def main() -> int:
     DOCS.write_text(html_body, encoding="utf-8")
     readme.write(fresh, data, stats, today, new_count)
 
-    named = [(T.label_for(data, k), len(v)) for k, v in fresh.items()
-             if v and k != "_authors"]
+    named = [(T.label_for(data, k), len(v)) for k, v in fresh.items() if v]
     named.sort(key=lambda x: -x[1])
     hits = [f"{n} {lbl.lower()}" for lbl, n in named[:3]]
-    if fresh.get("_authors"):
-        hits.append(f"{len(fresh['_authors'])} from watched authors")
     subject = (f"Papers {today:%d %b} - {new_count} new"
                + (f" ({', '.join(hits)})" if hits else ""))
 

@@ -1,11 +1,24 @@
 # paper-watch
 
-A weekly literature alert. Searches Europe PMC, bioRxiv and medRxiv for a fixed set of topics, matched in the **title or abstract only** so that a common phrase does not return every paper that mentions it in passing.
+[![weekly paper watch](https://github.com/mozammel47/paper-watch/actions/workflows/weekly.yml/badge.svg)](https://github.com/mozammel47/paper-watch/actions/workflows/weekly.yml) [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
-> Setup and how to change the topics live in [SETUP.md](SETUP.md).
-> This page is regenerated every run. Do not edit it by hand.
+A weekly literature alert that runs itself. It searches Europe PMC, bioRxiv and medRxiv for a fixed set of research topics and emails a digest of what is new, then rewrites this page as the current reading list.
 
-*Last run 26 November 2026 · 5 new papers · 7 records examined*
+### How it works
+
+- **Title and abstract only.** Never full text. A full-text search for a phrase like *experimental evolution* returns every paper that mentions the idea in a discussion section, which is a firehose rather than an alert.
+- **Paired terms** for words that are useless alone. *Machine learning* only counts when it appears alongside *surveillance*, *outbreak* or *wastewater*.
+- **Deduplicated** by DOI, then PubMed ID, then normalised title, keeping whichever record carries the abstract.
+- **Filed once.** A paper matching several topics appears under its highest-priority topic with the rest shown as tags, because listing it four times makes a digest look full while saying nothing new.
+- **No API keys.** Europe PMC and the bioRxiv API are open. The whole thing runs on a GitHub Actions cron.
+
+### Reusing it
+
+Fork it, replace `data/topics.yaml` with your own topics, and turn on Actions. Nothing in the code knows anything about the subject matter. Setup is in [SETUP.md](SETUP.md).
+
+---
+
+*Last run 26 November 2026 · 4 new papers · 7 records examined. This page is regenerated every run, so do not edit it by hand.*
 
 ## Topics watched
 
@@ -43,11 +56,8 @@ A weekly literature alert. Searches Europe PMC, bioRxiv and medRxiv for a fixed 
 - [Metagenomic prediction of catheter-associated urinary tract infection](https://doi.org/10.1186/s40168-026-0004)
   <br><sub>Lee BB, Chari P · Microbiome · 2026-11-19</sub>
 
-## New from watched authors
-
-- [Quorum sensing in a marine isolate](https://doi.org/10.1/auth)
-  <br><sub>Rice SA, Someone Y</sub>
-
 ---
 
-Watched authors and priority journals are listed in `data/topics.yaml` and push a paper up the ranking. Europe PMC needs no API key.
+Priority journals are listed in `data/topics.yaml` and push a paper up the ranking. They never admit one that failed the topic match.
+
+Licensed under the [MIT License](LICENSE).

@@ -30,9 +30,9 @@ Delivery works like the other repos. With SMTP secrets you get an email.
 Without them the run opens a GitHub issue assigned to you and GitHub emails
 it to your notification address, which needs no setup.
 
-Note this repository is **public**, so its issues and README are visible.
-Nothing sensitive goes in either, but if you would rather the reading list
-were not public, make the repository private.
+This repository is public and MIT licensed, so anyone can fork it and swap
+in their own `data/topics.yaml`. The digest issues and the reading list are
+visible, which is fine, nothing sensitive goes in either.
 
 ## Changing what it watches
 
@@ -51,9 +51,6 @@ own returns hundreds of irrelevant papers a week, so it is paired with
 topics is filed once, under its highest priority topic, with the rest shown
 as tags. Ties are broken by the order topics appear in the file, so putting
 a topic higher up makes it win.
-
-**`watch_authors`** surfaces new work by named people whatever the subject,
-and adds to the ranking score when they appear on a topic match.
 
 **`priority_journals`** pushes a paper up the ranking. It never admits one
 that failed the topic match.
@@ -78,7 +75,7 @@ lets stale results through fails the tests.
 ## Layout
 
 ```
-data/topics.yaml     topics, terms, pairs, authors, journals — the file you edit
+data/topics.yaml     topics, terms, pairs, journals — the only file you edit
 src/topics.py        loads the registry and builds Europe PMC queries
 src/sources.py       Europe PMC and bioRxiv, each fails soft
 src/match.py         topic assignment, deduplication, ranking

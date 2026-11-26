@@ -38,8 +38,7 @@ def _card(p: dict, data: dict) -> str:
     if any(j.lower() in journal.lower() for j in data.get("priority_journals", [])):
         tags.append("<span class='tag j'>key journal</span>")
     for tid in p.get("_topics", [])[:3]:
-        if tid != "_authors":
-            tags.append(f"<span class='tag'>{html.escape(T.label_for(data, tid))}</span>")
+        tags.append(f"<span class='tag'>{html.escape(T.label_for(data, tid))}</span>")
 
     abstract = p.get("abstract") or ""
     if len(abstract) > 300:
@@ -87,13 +86,6 @@ def render_html(grouped: dict, data: dict, stats: dict, errors: list[str],
         parts.append(f"<h2>{html.escape(topic['label'])} ({len(items)})</h2>")
         parts.extend(_card(p, data) for p in items)
 
-    watched = grouped.get("_authors", [])
-    if watched:
-        parts.append(f"<h2>New from watched authors ({len(watched)})</h2>")
-        parts.append(
-            "<p class='hint'>Matched on author, whatever the topic.</p>"
-        )
-        parts.extend(_card(p, data) for p in watched)
 
     if errors:
         parts.append("<h2>Source problems</h2>")
@@ -123,10 +115,4 @@ def render_text(grouped: dict, data: dict, today: dt.date, new_count: int) -> st
             lines.append(f"      {(p.get('journal') or '')[:50]} | {str(p.get('date',''))[:10]}")
             lines.append(f"      {p.get('url','')}")
         lines.append("")
-    watched = grouped.get("_authors", [])
-    if watched:
-        lines.append(f"WATCHED AUTHORS ({len(watched)})")
-        for p in watched:
-            lines.append(f"   {p['title'][:88]}")
-            lines.append(f"      {p.get('url','')}")
     return "\n".join(lines)

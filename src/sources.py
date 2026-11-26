@@ -139,7 +139,7 @@ def biorxiv(days: int, servers=("biorxiv", "medrxiv")) -> list[dict]:
 def collect(data: dict, enabled: set[str] | None = None) -> tuple[list[dict], list[str]]:
     import topics as T
 
-    enabled = enabled or {"europe_pmc", "biorxiv", "authors"}
+    enabled = enabled or {"europe_pmc", "biorxiv"}
     settings = data.get("settings") or {}
     email = (data.get("person") or {}).get("email")
     per_topic = int(settings.get("per_topic", 60))
@@ -156,10 +156,6 @@ def collect(data: dict, enabled: set[str] | None = None) -> tuple[list[dict], li
         for topic in T.by_priority(data):
             _drain(europe_pmc(T.build_query(topic), topic["label"], topic["id"],
                               per_topic, email))
-
-    if "authors" in enabled and data.get("watch_authors"):
-        _drain(europe_pmc(T.author_query(data["watch_authors"]),
-                          "watched authors", "_authors", per_topic, email))
 
     if "biorxiv" in enabled and settings.get("include_preprints", True):
         _drain(biorxiv(days))

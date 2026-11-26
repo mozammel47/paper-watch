@@ -14,18 +14,61 @@ def build(grouped: dict, data: dict, stats: dict, today: dt.date,
           new_count: int) -> str:
     out = ["# paper-watch", ""]
     out.append(
-        "A weekly literature alert. Searches Europe PMC, bioRxiv and medRxiv "
-        "for a fixed set of topics, matched in the **title or abstract only** "
-        "so that a common phrase does not return every paper that mentions it "
-        "in passing."
+        "[![weekly paper watch]"
+        "(https://github.com/mozammel47/paper-watch/actions/workflows/weekly.yml/"
+        "badge.svg)](https://github.com/mozammel47/paper-watch/actions/workflows/weekly.yml) "
+        "[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)]"
+        "(LICENSE)"
     )
     out.append("")
-    out.append("> Setup and how to change the topics live in [SETUP.md](SETUP.md).")
-    out.append("> This page is regenerated every run. Do not edit it by hand.")
+    out.append(
+        "A weekly literature alert that runs itself. It searches Europe PMC, "
+        "bioRxiv and medRxiv for a fixed set of research topics and emails a "
+        "digest of what is new, then rewrites this page as the current "
+        "reading list."
+    )
+    out.append("")
+    out.append("### How it works")
+    out.append("")
+    out.append(
+        "- **Title and abstract only.** Never full text. A full-text search "
+        "for a phrase like *experimental evolution* returns every paper that "
+        "mentions the idea in a discussion section, which is a firehose "
+        "rather than an alert."
+    )
+    out.append(
+        "- **Paired terms** for words that are useless alone. *Machine "
+        "learning* only counts when it appears alongside *surveillance*, "
+        "*outbreak* or *wastewater*."
+    )
+    out.append(
+        "- **Deduplicated** by DOI, then PubMed ID, then normalised title, "
+        "keeping whichever record carries the abstract."
+    )
+    out.append(
+        "- **Filed once.** A paper matching several topics appears under its "
+        "highest-priority topic with the rest shown as tags, because listing "
+        "it four times makes a digest look full while saying nothing new."
+    )
+    out.append(
+        "- **No API keys.** Europe PMC and the bioRxiv API are open. The "
+        "whole thing runs on a GitHub Actions cron."
+    )
+    out.append("")
+    out.append("### Reusing it")
+    out.append("")
+    out.append(
+        "Fork it, replace `data/topics.yaml` with your own topics, and turn "
+        "on Actions. Nothing in the code knows anything about the subject "
+        "matter. Setup is in [SETUP.md](SETUP.md)."
+    )
+    out.append("")
+    out.append("---")
     out.append("")
     out.append(
         f"*Last run {today:%d %B %Y} · {new_count} new papers · "
-        f"{stats.get('unique', 0)} records examined*"
+        f"{stats.get('unique', 0)} records examined. "
+        "This page is regenerated every run, so do not edit it by hand.*"
     )
     out.append("")
 
@@ -41,7 +84,7 @@ def build(grouped: dict, data: dict, stats: dict, today: dt.date,
         )
     out.append("")
 
-    any_hits = any(grouped.get(t["id"]) for t in data["topics"]) or grouped.get("_authors")
+    any_hits = any(grouped.get(t["id"]) for t in data["topics"])
     if not any_hits:
         out.append("No new papers this week.")
         out.append("")
@@ -62,22 +105,14 @@ def build(grouped: dict, data: dict, stats: dict, today: dt.date,
                 )
             out.append("")
 
-        watched = grouped.get("_authors", [])
-        if watched:
-            out.append("## New from watched authors")
-            out.append("")
-            for p in watched:
-                out.append(f"- [{p['title'].replace('|','/')}]({p.get('url','')})")
-                out.append(f"  <br><sub>{(p.get('authors') or '')[:90]}</sub>")
-            out.append("")
-
     out.append("---")
     out.append("")
     out.append(
-        "Watched authors and priority journals are listed in "
-        "`data/topics.yaml` and push a paper up the ranking. "
-        "Europe PMC needs no API key."
+        "Priority journals are listed in `data/topics.yaml` and push a paper "
+        "up the ranking. They never admit one that failed the topic match."
     )
+    out.append("")
+    out.append("Licensed under the [MIT License](LICENSE).")
     out.append("")
     return "\n".join(out)
 

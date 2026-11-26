@@ -35,10 +35,6 @@ def build_query(topic: dict) -> str:
     return " OR ".join(clauses)
 
 
-def author_query(authors: list[str]) -> str:
-    return " OR ".join(f'AUTH:"{a}"' for a in authors)
-
-
 def by_priority(data: dict) -> list[dict]:
     return sorted(data["topics"], key=lambda t: (t.get("priority", 9), t["label"]))
 

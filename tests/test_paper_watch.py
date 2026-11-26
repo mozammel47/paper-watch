@@ -67,7 +67,8 @@ def test_stale_and_irrelevant_papers_are_dropped():
     titles = [p["title"] for items in grouped.values() for p in items]
     assert not any("older cholera" in t.lower() for t in titles)   # 2019
     assert not any("semiconductor" in t.lower() for t in titles)   # no topic
-    assert stats["stale"] == 1 and stats["untopiced"] == 1
+    # 2 untopiced: the semiconductor paper and the author-only fixture
+    assert stats["stale"] == 1 and stats["untopiced"] == 2
 
 
 def test_a_paper_is_filed_once_under_its_best_topic():
@@ -82,20 +83,25 @@ def test_a_paper_is_filed_once_under_its_best_topic():
     assert len(paper["_topics"]) > 1      # the others survive as tags
 
 
-def test_priority_journal_and_watched_author_raise_the_score():
+def test_priority_journal_raises_the_score():
     data = T.load()
     base = {"title": "Vibrio cholerae study", "abstract": "Vibrio cholerae",
             "journal": "Obscure Journal", "authors": "Nobody N"}
     plain = match.score(base, data, ["vibrio"])
-    good = match.score({**base, "journal": "ISME J",
-                        "authors": "McDougald D"}, data, ["vibrio"])
-    assert good > plain + 8
+    good = match.score({**base, "journal": "ISME J"}, data, ["vibrio"])
+    assert good == plain + 6
 
 
-def test_watched_author_papers_survive_without_a_topic_hit():
+def test_nothing_is_selected_by_author():
+    """Author watching was removed. A paper earns its place on its topic
+    terms alone, whoever wrote it."""
     data = T.load()
+    assert "watch_authors" not in data
     grouped, _ = match.collate(FIXTURES, data, TODAY, 14)
-    assert any(p["doi"] == "10.1/auth" for p in grouped.get("_authors", []))
+    assert "_authors" not in grouped
+    # the author-only fixture has no topic terms, so it must be dropped
+    titles = [p["title"] for items in grouped.values() for p in items]
+    assert not any("Quorum sensing in a marine isolate" in t for t in titles)
 
 
 def test_digest_and_readme_render():
@@ -118,3 +124,22 @@ def test_abstracts_are_truncated_not_reproduced_whole():
     card = digest._card(p, data)
     assert "..." in card
     assert len(card) < 1200
+
+
+def test_readme_serves_a_public_audience():
+    """The repo is public, so the README has to explain itself to a stranger,
+    not just list this week's papers."""
+    import readme
+    data = T.load()
+    grouped, stats = match.collate(FIXTURES, data, TODAY, 14)
+    md = readme.build(grouped, data, stats, TODAY, 4)
+    for expected in ("How it works", "Reusing it", "MIT License",
+                     "Title and abstract only", "No API keys"):
+        assert expected in md, expected
+
+
+def test_licence_names_the_author():
+    text = (ROOT / "LICENSE").read_text()
+    assert "MIT License" in text
+    assert "Md Mozammel Hoque" in text
+    assert "2026" in text

@@ -50,7 +50,7 @@ def is_recent(paper: dict, today: dt.date, days: int) -> bool:
 
 
 def score(paper: dict, data: dict, assigned: list[str]) -> int:
-    """Rank within a topic. Priority journal, watched author, preprint freshness."""
+    """Rank within a topic. Topic priority, cross-topic overlap, journal."""
     s = 0
     prio = {t["id"]: t.get("priority", 9) for t in data["topics"]}
     if assigned:
@@ -61,12 +61,6 @@ def score(paper: dict, data: dict, assigned: list[str]) -> int:
     if any(j.lower() in journal for j in data.get("priority_journals", [])):
         s += 6
 
-    authors = (paper.get("authors") or "").lower()
-    for a in data.get("watch_authors", []):
-        surname = a.split()[0].lower()
-        if surname and surname in authors:
-            s += 5
-            break
     return s
 
 
@@ -102,12 +96,8 @@ def collate(papers: list[dict], data: dict, today: dt.date,
             continue
         assigned = assign_topics(paper, data)
         if not assigned:
-            # Came from an author search or a preprint sweep with no topic hit.
-            if paper.get("topic") == "_authors":
-                assigned = ["_authors"]
-            else:
-                stats["untopiced"] += 1
-                continue
+            stats["untopiced"] += 1
+            continue
         paper["_score"] = score(paper, data, assigned)
         paper["_topics"] = assigned
         # Tie-break on the order topics are written in the registry, which is

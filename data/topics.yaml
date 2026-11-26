@@ -126,15 +126,6 @@ topics:
       - "microplastic biofilm"
       - "plastic-associated microbial"
 
-# Authors whose new work you want to see regardless of topic.
-# Matched on the author field, not title or abstract.
-watch_authors:
-  - "McDougald D"
-  - "Rice SA"
-  - "Cooper VS"
-  - "Jiang G"
-  - "Faruque SM"
-  - "Espinoza-Vergara G"
 
 # Journals to flag as high priority when a paper lands in one.
 priority_journals:
