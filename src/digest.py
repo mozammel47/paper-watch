@@ -44,9 +44,12 @@ def _card(p: dict, data: dict) -> str:
     if len(abstract) > 300:
         abstract = abstract[:300].rsplit(" ", 1)[0] + " ..."
 
+    journal_label = journal[:70]
+    if journal_label and p.get("volume"):
+        journal_label = f"{journal_label} {p['volume']}"
     meta = " · ".join(x for x in [
         html.escape(p.get("authors", "")[:110]),
-        html.escape(journal[:70]),
+        f"<b>{html.escape(journal_label)}</b>" if journal_label else "",
         html.escape(str(p.get("date", ""))[:10]),
     ] if x)
 
@@ -110,9 +113,12 @@ def render_text(grouped: dict, data: dict, today: dt.date, new_count: int) -> st
         lines.append(f"{topic['label'].upper()} ({len(items)})")
         for p in items:
             pre = " [preprint]" if p.get("is_preprint") else ""
+            journal = (p.get("journal") or "no journal listed")[:55]
+            if p.get("volume"):
+                journal = f"{journal} {p['volume']}"
             lines.append(f"   {p['title'][:88]}{pre}")
             lines.append(f"      {(p.get('authors') or '')[:70]}")
-            lines.append(f"      {(p.get('journal') or '')[:50]} | {str(p.get('date',''))[:10]}")
-            lines.append(f"      {p.get('url','')}")
+            lines.append(f"      {journal} | {str(p.get('date', ''))[:10]}")
+            lines.append(f"      {p.get('url', '')}")
         lines.append("")
     return "\n".join(lines)

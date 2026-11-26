@@ -23,6 +23,39 @@ def _clean(text: str) -> str:
     return re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", text or "")).strip()
 
 
+def _journal(rec: dict) -> str:
+    """Europe PMC puts the journal in several places depending on resultType.
+
+    The core result nests it under journalInfo.journal, while lite results
+    carry a top-level journalTitle. Reading only one of them left the field
+    blank on most records.
+    """
+    info = rec.get("journalInfo") or {}
+    journal = info.get("journal") or {}
+    for value in (
+        journal.get("title"),
+        journal.get("medlineAbbreviation"),
+        journal.get("isoabbreviation"),
+        rec.get("journalTitle"),
+        (rec.get("bookOrReportDetails") or {}).get("publisher"),
+    ):
+        if value and str(value).strip():
+            return _clean(str(value)).title() if str(value).isupper() else _clean(str(value))
+    # Preprints have no journal, name the server instead of showing nothing.
+    if rec.get("source") == "PPR":
+        pub = (rec.get("publisher") or "").strip()
+        return pub or "Preprint"
+    return ""
+
+
+def _volume_year(rec: dict) -> str:
+    info = rec.get("journalInfo") or {}
+    bits = [str(info.get("volume") or "").strip(),
+            str(info.get("issue") or "").strip()]
+    vol = bits[0] + (f"({bits[1]})" if bits[0] and bits[1] else "")
+    return vol
+
+
 def _authors(rec: dict) -> str:
     raw = rec.get("authorString") or ""
     names = [n.strip() for n in raw.split(",") if n.strip()]
@@ -80,7 +113,8 @@ def europe_pmc(query: str, label: str, topic_id: str, page_size: int = 60,
                 "pmid": pmid,
                 "title": title,
                 "authors": _authors(rec),
-                "journal": _clean(rec.get("journalTitle") or rec.get("bookOrReportDetails", {}).get("publisher", "")),
+                "journal": _journal(rec),
+                "volume": _volume_year(rec),
                 "date": rec.get("firstPublicationDate") or rec.get("pubYear", ""),
                 "abstract": _clean(rec.get("abstractText", "")),
                 "is_preprint": (rec.get("source") == "PPR"),

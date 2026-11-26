@@ -99,10 +99,15 @@ def build(grouped: dict, data: dict, stats: dict, today: dt.date,
                 pre = " `preprint`" if p.get("is_preprint") else ""
                 title = p["title"].replace("|", "/")
                 out.append(f"- [{title}]({p.get('url','')}){pre}")
-                out.append(
-                    f"  <br><sub>{(p.get('authors') or '')[:90]} · "
-                    f"{(p.get('journal') or '')[:60]} · {str(p.get('date',''))[:10]}</sub>"
-                )
+                journal = (p.get("journal") or "")[:60]
+                if journal and p.get("volume"):
+                    journal = f"{journal} {p['volume']}"
+                meta = " · ".join(x for x in [
+                    (p.get("authors") or "")[:90],
+                    f"**{journal}**" if journal else "",
+                    str(p.get("date", ""))[:10],
+                ] if x)
+                out.append(f"  <br><sub>{meta}</sub>")
             out.append("")
 
     out.append("---")

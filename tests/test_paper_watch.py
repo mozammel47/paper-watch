@@ -52,8 +52,8 @@ def test_the_three_requested_terms_are_present():
 def test_duplicates_collapse_by_doi():
     data = T.load()
     grouped, stats = match.collate(FIXTURES, data, TODAY, 14)
-    assert stats["seen"] == 8
-    assert stats["unique"] == 7          # the ISME J paper appears twice
+    assert stats["seen"] == 9
+    assert stats["unique"] == 8          # the ISME J paper appears twice
     # and the record with the abstract wins
     found = [p for items in grouped.values() for p in items
              if p["doi"] == "10.1038/s41396-026-0001"]
@@ -143,3 +143,40 @@ def test_licence_names_the_author():
     assert "MIT License" in text
     assert "Md Mozammel Hoque" in text
     assert "2026" in text
+
+
+def test_journal_is_read_from_every_europe_pmc_shape():
+    """The journal showed as blank because core results nest it under
+    journalInfo.journal while lite results use a top-level journalTitle."""
+    import sources
+    core = {"journalInfo": {"journal": {"title": "The ISME Journal"},
+                            "volume": "20", "issue": "3"}, "source": "MED"}
+    assert sources._journal(core) == "The ISME Journal"
+    assert sources._volume_year(core) == "20(3)"
+    assert sources._journal({"journalTitle": "Water Research"}) == "Water Research"
+    assert sources._journal({"source": "PPR", "publisher": "bioRxiv"}) == "bioRxiv"
+    assert sources._journal({"source": "MED"}) == ""
+
+
+def test_journal_appears_in_every_rendering():
+    import digest, readme
+    data = T.load()
+    grouped, stats = match.collate(FIXTURES, data, TODAY, 14)
+    html = digest.render_html(grouped, data, stats, [], TODAY, 5)
+    txt = digest.render_text(grouped, data, TODAY, 5)
+    md = readme.build(grouped, data, stats, TODAY, 5)
+    for out in (html, txt, md):
+        assert "ISME J" in out, out[:200]
+        assert "Water Research" in out
+
+
+def test_a_missing_journal_does_not_leave_a_dangling_separator():
+    import digest, readme
+    data = T.load()
+    grouped, stats = match.collate(FIXTURES, data, TODAY, 14)
+    html = digest.render_html(grouped, data, stats, [], TODAY, 5)
+    md = readme.build(grouped, data, stats, TODAY, 5)
+    assert " ·  · " not in html and " ·  · " not in md
+    # the text digest says so plainly rather than showing a blank
+    txt = digest.render_text(grouped, data, TODAY, 5)
+    assert "no journal listed" in txt
