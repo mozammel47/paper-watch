@@ -98,7 +98,7 @@ def main() -> int:
         print("source errors:", *errors, sep="\n  ")
 
     if args.dry_run:
-        print("\n[dry run] not delivered")
+        print("\nbuilt, not delivered. Results are in README.md and docs/index.html")
         return 0
 
     try:

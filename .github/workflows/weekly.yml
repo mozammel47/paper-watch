@@ -2,12 +2,19 @@ name: weekly paper watch
 
 on:
   schedule:
-    # 20:53 UTC Sunday = Monday morning in Sydney, after grants and jobs.
-    - cron: "53 20 * * 0"
+    # Fortnightly, Sunday mid-morning Sydney. GitHub cron cannot do
+    # fortnightly, so this fires weekly and the parity check below
+    # skips odd ISO weeks. 00:58 UTC is 11:58 AEDT and
+    # 10:58 AEST, so it is after 10am Sunday either way.
+    - cron: "58 0 * * 0"
   workflow_dispatch:
     inputs:
-      dry_run:
-        description: "Build the digest but do not deliver it"
+      deliver:
+        description: "Also send the digest by email or GitHub issue (off by default)"
+        type: boolean
+        default: false
+      ignore_cadence:
+        description: "Run even on an off week"
         type: boolean
         default: false
       all_new:
@@ -27,20 +34,41 @@ jobs:
   watch:
     runs-on: ubuntu-latest
     steps:
+      # GitHub cron has no fortnightly option, so run weekly and skip the
+      # odd ISO weeks. A manual run always goes ahead.
+      - name: Fortnightly cadence
+        id: cadence
+        run: |
+          if [ "${{ github.event_name }}" != "schedule" ] \
+             || [ "${{ inputs.ignore_cadence }}" = "true" ]; then
+            echo "go=true" >> "$GITHUB_OUTPUT"
+          elif [ $(( 10#$(date -u +%V) % 2 )) -eq 0 ]; then
+            echo "go=true" >> "$GITHUB_OUTPUT"
+            echo "Even ISO week $(date -u +%V), running."
+          else
+            echo "go=false" >> "$GITHUB_OUTPUT"
+            echo "Odd ISO week $(date -u +%V), skipping this fortnightly run."
+          fi
+
       - uses: actions/checkout@v5
+        if: steps.cadence.outputs.go == 'true'
 
       - uses: actions/setup-python@v6
+        if: steps.cadence.outputs.go == 'true'
         with:
           python-version: "3.12"
           cache: pip
 
       - name: Install dependencies
+        if: steps.cadence.outputs.go == 'true'
         run: pip install -r requirements.txt
 
       - name: Run tests
+        if: steps.cadence.outputs.go == 'true'
         run: python -m pytest tests -q
 
       - name: Build and deliver digest
+        if: steps.cadence.outputs.go == 'true'
         env:
           SMTP_HOST: ${{ secrets.SMTP_HOST }}
           SMTP_PORT: ${{ secrets.SMTP_PORT }}
@@ -53,11 +81,11 @@ jobs:
           DIGEST_ASSIGNEE: ${{ github.repository_owner }}
         run: |
           python src/watch.py \
-            ${{ inputs.dry_run && '--dry-run' || '' }} \
+            ${{ inputs.deliver && '' || '--dry-run' }} \
             ${{ inputs.all_new && '--all-new' || '' }}
 
       - name: Upload digest as an artifact
-        if: always()
+        if: always() && steps.cadence.outputs.go == 'true'
         uses: actions/upload-artifact@v6
         with:
           name: digest-${{ github.run_number }}
@@ -65,7 +93,8 @@ jobs:
           if-no-files-found: warn
           retention-days: 90
 
-      - name: Commit state and reading list
+      - name: Commit state
+        if: steps.cadence.outputs.go == 'true' and reading list
         continue-on-error: true
         run: |
           git config user.name  "paper-watch bot"

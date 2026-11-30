@@ -95,3 +95,16 @@ src/watch.py         entry point
 - Deduplication uses DOI, then PMID, then a normalised title. A preprint and
   its published version usually have different DOIs, so you may see both.
   That is deliberate, since the published version often differs.
+
+## Schedule and delivery
+
+Runs **fortnightly, Sunday mid-morning Sydney time**. GitHub cron has no
+fortnightly option, so the workflow fires every Sunday and a parity check
+skips odd ISO weeks. A manual run always goes ahead, and ticking
+`ignore_cadence` forces a scheduled-style run on an off week.
+
+**Nothing is emailed.** The run writes its results into the repository, to
+`README.md` and `docs/index.html`, and commits them. Read them on GitHub.
+
+To send a digest after all, run the workflow manually and tick `deliver`.
+That uses SMTP if the secrets are set, and otherwise opens a GitHub issue.
